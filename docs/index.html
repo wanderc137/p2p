@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>P2P Auto · wanderc137</title>
+<meta name="description" content="P2P Auto: bot local para mantener tu anuncio de Binance P2P en el top por precio, con cálculo a un tick, SAPI Agent firmado con HMAC y panel web local. Claves fuera del repositorio."/>
+<meta property="og:title" content="P2P Auto · wanderc137"/>
+<meta property="og:description" content="P2P Auto: bot local para mantener tu anuncio de Binance P2P en el top por precio, con cálculo a un tick, SAPI Agent firmado con HMAC y panel web local. Claves fuera del repositorio."/>
+<meta property="og:type" content="website"/>
+<meta property="og:image" content="assets/og.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/community.css?v=1"/>
+<style>
+:root{
+  --bg:#06141b; --panel:#0b222b; --panel2:#0e2b35; --line:rgba(230,240,243,.12);
+  --text:#e6f0f3; --muted:#9db4bd; --accent:#2A9D8F; --accent2:#457B9D;
+  --warn:#E9C46A; --danger:#E76F51; --ok:#57CC99;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"Space Grotesk",Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+  --max:1120px; --radius:18px;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.65;
+  background-image:radial-gradient(ellipse at 12% -10%,rgba(42,157,143,.18),transparent 42%),
+  radial-gradient(ellipse at 100% 0%,rgba(69,123,157,.16),transparent 38%),
+  linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:auto,auto,64px 64px,64px 64px;background-attachment:fixed}
+a{color:var(--accent);text-decoration:none} a:hover{color:#7fe0d2}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(6,20,27,.82);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:var(--max);margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:22px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:700;letter-spacing:-.02em}
+.brand-mark{width:30px;height:30px;border:1px solid rgba(42,157,143,.55);border-radius:9px;display:grid;place-items:center;background:rgba(42,157,143,.10)}
+.brand-mark svg{width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:1.7}
+.brand small{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);font-weight:400;letter-spacing:.08em}
+.nav-links{display:flex;align-items:center;gap:18px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.nav-links a{color:var(--muted)} .nav-links a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:11px;padding:10px 16px;font-weight:600;font-size:14px;color:var(--text);background:rgba(255,255,255,.03)}
+.btn:hover{border-color:rgba(42,157,143,.55);color:var(--text)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#1f7f76);border-color:transparent;color:#041114}
+.btn-primary:hover{filter:brightness(1.08);color:#041114}
+.btn-ghost{background:transparent}
+.hero{padding:76px 0 46px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:38px;align-items:center}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+h1{font-size:clamp(38px,5.2vw,68px);line-height:1.02;letter-spacing:-.045em;margin:0 0 18px;
+  background:linear-gradient(120deg,#fff 10%,#bde9e3 55%,#7fb9d6 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,1.5vw,21px);color:#c3d6dc;max-width:62ch;margin:0 0 22px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 22px}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--muted);background:rgba(255,255,255,.02)}
+.visual{position:relative}
+.visual img{width:100%;border-radius:var(--radius);border:1px solid var(--line);box-shadow:0 28px 70px rgba(0,0,0,.45);display:block}
+.visual:after{content:"";position:absolute;inset:auto -10% -16% 18%;height:60%;background:radial-gradient(ellipse,rgba(42,157,143,.20),transparent 68%);filter:blur(30px);z-index:-1}
+.stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(11,34,43,.55)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:22px 0}
+.stat{padding:4px 24px;border-right:1px solid var(--line)} .stat:last-child{border-right:0}
+.stat-num{font-size:27px;font-weight:700;letter-spacing:-.03em} .stat-label{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.section{padding:76px 0;border-bottom:1px solid var(--line)}
+.section.tight{padding:56px 0}
+.section-head{max-width:760px;margin-bottom:30px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+h2{font-size:clamp(28px,3.4vw,43px);line-height:1.08;letter-spacing:-.035em;margin:0 0 12px}
+.section-sub{color:var(--muted);font-size:17px;margin:0}
+.rich p{color:#c3d6dc;margin:0 0 16px;font-size:16.5px}
+.callout{border-left:3px solid var(--accent);background:rgba(42,157,143,.07);padding:14px 18px;border-radius:0 12px 12px 0;color:#cfe6e2;margin:20px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:linear-gradient(180deg,rgba(14,43,53,.86),rgba(11,34,43,.86));border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h3{margin:0 0 8px;font-size:18px;letter-spacing:-.02em}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.card .num{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.12em;display:block;margin-bottom:10px}
+.steps{counter-reset:s;display:grid;gap:12px}
+.step{display:grid;grid-template-columns:46px 1fr;gap:14px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(11,34,43,.55)}
+.step:before{counter-increment:s;content:counter(s,decimal-leading-zero);font-family:var(--mono);color:var(--accent);font-size:13px;padding-top:3px}
+.step h3{margin:0 0 4px;font-size:16px} .step p{margin:0;color:var(--muted);font-size:14.5px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin:22px 0}
+.node{flex:1 1 150px;min-width:140px;border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(14,43,53,.7);position:relative}
+.node b{display:block;font-size:14px;margin-bottom:4px} .node span{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.arrow{align-self:center;color:var(--accent);font-size:20px;font-family:var(--mono)}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.gallery figure{margin:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.gallery img{width:100%;display:block;border-bottom:1px solid var(--line)}
+.gallery figcaption{padding:10px 14px;font-size:13px;color:var(--muted)}
+.gallery .wide{grid-column:1/-1}
+.stack{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 22px}
+.chip{font-family:var(--mono);font-size:11.5px;border:1px solid rgba(42,157,143,.35);border-radius:999px;padding:6px 11px;color:#bfe6df;background:rgba(42,157,143,.07)}
+.doctable{width:100%;border-collapse:collapse;font-size:14.5px}
+.doctable th,.doctable td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.doctable th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.doctable td:first-child{color:var(--text);font-weight:600}
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.limit{border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(231,111,81,.045)}
+.limit b{display:block;margin-bottom:5px;color:#f2b8a8} .limit span{color:var(--muted);font-size:14px}
+.cta{padding:70px 0;background:linear-gradient(120deg,rgba(42,157,143,.12),rgba(69,123,157,.10));border-top:1px solid var(--line)}
+.cta .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.cta h2{margin:0 0 6px} .cta p{margin:0;color:var(--muted)}
+.footer{padding:28px 0;color:var(--muted);font-size:13px}
+.footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+code{font-family:var(--mono);font-size:.92em;background:rgba(255,255,255,.06);padding:2px 6px;border-radius:6px}
+pre{font-family:var(--mono);font-size:13px;background:#041016;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;color:#bfe6df}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.visual{order:-1}.grid3{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:0}.stat{padding:12px 18px}}
+@media (max-width:680px){.nav-links{display:none}.grid2,.gallery,.limits{grid-template-columns:1fr}.section{padding:54px 0}h1{font-size:42px}.stats-grid{grid-template-columns:1fr 1fr}.cta .wrap{display:block}.cta .btn{margin-top:16px}}
+</style>
+<link href="rec/player.css?v=1" rel="stylesheet"/>
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+  <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h16"/></svg></span><span>P2P Auto<small>Software &amp; IA · wanderc137</small></span></a>
+  <nav class="nav-links" aria-label="Navegación">
+    <a href="#problema">Problema</a><a href="#como">Cómo funciona</a><a href="#arquitectura">Arquitectura</a>
+    <a href="#capturas">Capturas</a><a href="#stack">Stack</a><a href="#video">Video</a>
+<a href="#docs">Documentación</a><a href="#comunidad">Comunidad</a>
+    <a class="btn btn-ghost" href="https://github.com/wanderc137/p2p" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</div></header>
+<main>
+<section class="hero"><div class="wrap">
+  <div>
+    <div class="eyebrow">Software &amp; IA · trading P2P local</div>
+    <h1>Tu anuncio P2P, siempre en el top.</h1>
+    <p class="lead">Un bot local que lee el mercado de Binance P2P, calcula el precio objetivo a un tick de la posición elegida y actualiza tu anuncio con la API SAPI Agent. Sin claves en el repositorio y en simulación por defecto.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="https://github.com/wanderc137/p2p" target="_blank" rel="noopener">Ver el repositorio</a>
+      <a class="btn" href="#docs">Leer documentación</a>
+    </div>
+    <div class="badges"><span class="badge">Python 3.9+</span><span class="badge">requests</span><span class="badge">HMAC SHA256</span><span class="badge">Claves fuera del repo</span></div>
+  </div>
+  <div class="visual"><img src="assets/screenshots/p2p.webp" alt="Panel local de P2P Auto con mercado, precio objetivo y control del bot"/></div>
+</div></section>
+<section class="stats"><div class="wrap stats-grid"><div class="stat"><div class="stat-num">1 tick</div><div class="stat-label">margen competitivo</div></div>
+<div class="stat"><div class="stat-num">top-N</div><div class="stat-label">posición configurable</div></div>
+<div class="stat"><div class="stat-num">HMAC</div><div class="stat-label">firma SAPI Agent</div></div>
+<div class="stat"><div class="stat-num">0</div><div class="stat-label">claves en el repo</div></div></div></section>
+<section class="section" id="problema"><div class="wrap">
+  <div class="section-head"><div class="kicker">01 — El problema</div><h2>Cambiar el precio a mano no escala.</h2><p class="section-sub">En P2P, un tick de diferencia decide quién aparece primero; vigilar el mercado todo el día no es viable.</p></div>
+  <div class="rich"><p>En Binance P2P los anuncios compiten por precio y posición. Cuando un rival baja un tick, tu anuncio queda fuera del top y deja de recibir consultas.</p>
+<p>P2P Auto lee el libro público o autenticado, calcula el precio objetivo según tu estrategia y, solo si lo pedís con <code>--execute</code>, actualiza tu anuncio con la API oficial SAPI Agent.</p>
+<p>El bot nunca coloca órdenes de compra/venta: solo mantiene el precio de tu anuncio. Las claves se cargan desde <code>.env</code> o variables de entorno y quedan fuera de Git.</p><div class="callout">El repositorio se publica sin <code>.env</code> ni claves reales: incluye <code>.env.example</code> con marcadores <code>x</code>. Tus credenciales de Binance son personales y nunca se versionan.</div></div>
+</div></section>
+<section class="section" id="como"><div class="wrap">
+  <div class="section-head"><div class="kicker">02 — Cómo funciona</div><h2>Leer, calcular, filtrar y solo entonces actualizar.</h2><p class="section-sub">El motor hace el trabajo pesado; el panel local muestra el estado y permite probar en simulación.</p></div>
+  <div class="steps"><div class="step"><div><h3>Leer el mercado</h3><p>Lista anuncios rivales del par (USDT/CLP, USDT/VES…). Con claves usa la búsqueda autenticada SAPI; sin claves, la API pública.</p></div></div>
+<div class="step"><div><h3>Calcular el objetivo</h3><p>Toma la posición <code>--rank</code>, infiere el tick por los decimales o lo fija con <code>--tick</code>, y pone tu precio un tick mejor.</p></div></div>
+<div class="step"><div><h3>Filtrar y proteger</h3><p>Guardia anti-outlier, piso/techo (<code>--price-floor</code> / <code>--price-cap</code>), filtros por método de pago y monto.</p></div></div>
+<div class="step"><div><h3>Publicar o actualizar</h3><p><code>--create</code> publica el anuncio; <code>--execute</code> obtiene el detalle y lo actualiza con SAPI Agent. Antes consulta el precio de referencia.</p></div></div>
+<div class="step"><div><h3>Vigilar</h3><p><code>--watch</code> repite el ciclo con cooldown y salida JSON opcional; el panel pausa el bot si detecta una orden activa.</p></div></div></div>
+</div></section>
+<section class="section" id="arquitectura"><div class="wrap">
+  <div class="section-head"><div class="kicker">03 — Arquitectura</div><h2>Un bot pequeño, un panel local y claves aparte.</h2><p class="section-sub">Sin frameworks ni base de datos: Python con requests, http.server y una interfaz HTML/CSS/JS sin build.</p></div>
+  <div class="flow"><div class="node"><b>Panel web</b><span>p2p_panel.py</span></div><div class="arrow">→</div><div class="node"><b>Motor</b><span>p2p_bot.py</span></div><div class="arrow">→</div><div class="node"><b>Binance P2P</b><span>SAPI Agent</span></div><div class="arrow">→</div><div class="node"><b>Estado local</b><span>.env / CSV</span></div></div>
+  <div class="grid3"><div class="card"><span class="num">A</span><h3>Sin claves en Git</h3><p>Todo se carga desde <code>.env</code> ignorado o variables de entorno. El repo usa <code>x</code> como marcador en <code>.env.example</code>.</p></div>
+<div class="card"><span class="num">B</span><h3>Simulación por defecto</h3><p>Sin <code>--execute</code> ni <code>--create</code> no se toca el anuncio. El panel también inicia en modo simulación.</p></div>
+<div class="card"><span class="num">C</span><h3>Estrategia explícita</h3><p>Rank, tick, outlier, piso/techo y desviación máxima configurable. El bot no coloca órdenes de compra/venta.</p></div></div>
+</div></section>
+<section class="section" id="capturas"><div class="wrap">
+  <div class="section-head"><div class="kicker">04 — Capturas</div><h2>El panel, en una pantalla.</h2><p class="section-sub">Credenciales, control del bot, estrategia, mercado, órdenes, anuncio y registro en tres columnas.</p></div>
+  <div class="gallery"><figure class="wide"><img src="assets/screenshots/p2p.webp" alt="Panel local de P2P Auto" loading="lazy"><figcaption>Panel local con datos de demostración: mercado, precio objetivo, simulación activa y registro.</figcaption></figure></div>
+</div></section>
+<section class="section" id="stack"><div class="wrap">
+  <div class="section-head"><div class="kicker">05 — Stack</div><h2>Python y requests, nada más.</h2><p class="section-sub">Un solo archivo de servidor local y una interfaz vanilla para que sea fácil de auditar y revisar.</p></div>
+  <div class="stack"><span class="chip">Python 3.9+</span><span class="chip">requests</span><span class="chip">http.server</span><span class="chip">HTML/CSS/JS</span><span class="chip">HMAC SHA256</span></div>
+  <div class="rich"><p>El bot CLI (<code>p2p_bot.py</code>) lee el mercado, calcula el precio y firma las llamadas SAPI con HMAC SHA256. El panel (<code>p2p_panel.py</code> + <code>p2p_panel.html</code>) corre en <code>127.0.0.1:8765</code> y comparte la lógica del motor. Las utilidades <code>analizar_rival.py</code> y <code>export_orders_csv.py</code> muestrean rivales y exportan órdenes a CSV.</p></div>
+</div></section>
+<section class="section tight rec-section" id="video" style="--accent:#2E7DFF;--accent2:#14F195">
+<div class="wrap">
+<div class="rec-head"><div class="kicker">06 — Video</div><h2 class="rec-h2">P2P Auto: precio competitivo en Binance P2P</h2>
+<p class="rec-lead">Bot local para mantener tu anuncio de Binance P2P dentro del top por precio: lee el mercado, calcula el objetivo a un tick de la posición elegida, firma las llamadas SAPI Agent con HMAC SHA256 y ofrece un panel web local con simulación. Las claves personales viven en .env, fuera de Git.</p></div>
+<div class="rec-banner">
+<span class="rec-banner-icon">📋</span>
+<strong>Puedes copiar y pegar los comandos del video desde el video !!!</strong>
+<span>Pausá, seleccioná el texto de la terminal y copiá.</span>
+</div>
+<div class="rec-shell">
+<div class="rec-bar"><i></i><i></i><i></i><span class="rec-title">P2P Auto: precio competitivo en Binance P2P · asciinema</span><span class="rec-rec"><b></b>REC</span></div>
+<div class="rec-screen-wrap">
+<div class="rec-screen" id="rec-screen"></div>
+<div class="rec-poster" id="rec-poster">
+<div class="rec-kicker">ASCIINEMA · 2:32</div>
+<h3>P2P Auto: precio competitivo en Binance P2P</h3>
+<p>Bot local para mantener tu anuncio de Binance P2P dentro del top por precio: lee el mercado, calcula el objetivo a un tick de la posición elegida, firma las llamadas SAPI Agent con HMAC SHA256 y ofrece un panel web local con simulación. Las claves personales viven en .env, fuera de Git.</p>
+<div class="rec-poster-meta">p2p · código real</div>
+<button class="rec-btn rec-primary" id="rec-start" type="button">▶ Reproducir</button>
+</div>
+</div>
+<div class="rec-controls">
+<button class="rec-btn rec-primary" id="rec-play" type="button">▶ Reproducir</button>
+<button class="rec-btn" id="rec-restart" type="button">↺ Reiniciar</button>
+<input class="rec-progress" id="rec-range" type="range" min="0" max="1000" value="0" aria-label="Progreso"/>
+<span class="rec-time" id="rec-time">0:00 / 2:32</span>
+<select class="rec-speed" id="rec-speed" aria-label="Velocidad"><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+<button class="rec-btn" id="rec-full" type="button" title="Pantalla completa">⛶</button>
+<button class="rec-btn" id="rec-copy" type="button">⧉ Copiar comandos</button>
+<a class="rec-download" href="rec/p2p.cast" download>descargar .cast</a>
+</div>
+</div>
+<p class="rec-note">Los fragmentos son del código real del repositorio. Las claves, el .env y los datos de la cuenta de Binance no se incluyen en el video ni en el repositorio; las capturas usan datos de demostración.</p>
+<div class="rec-chapters"><span class="rec-chip"><b>0:06</b> EL PROBLEMA</span><span class="rec-chip"><b>0:20</b> ARQUITECTURA</span><span class="rec-chip"><b>0:34</b> LECTURA DEL MERCADO</span><span class="rec-chip"><b>0:49</b> CÁLCULO DEL PRECIO</span><span class="rec-chip"><b>1:04</b> GUARDIAS</span><span class="rec-chip"><b>1:19</b> PUBLICAR Y ACTUALIZAR</span><span class="rec-chip"><b>1:36</b> PANEL LOCAL</span><span class="rec-chip"><b>1:53</b> CLAVES Y .ENV</span><span class="rec-chip"><b>2:08</b> CÓMO EJECUTARLO</span><span class="rec-chip"><b>2:25</b> CIERRE</span></div>
+</div>
+</section>
+
+<section class="section" id="docs"><div class="wrap">
+  <div class="section-head"><div class="kicker">07 — Documentación</div><h2>Todo está escrito.</h2><p class="section-sub">Del arranque rápido a las decisiones de ingeniería: qué hace, cómo se opera y dónde están los límites.</p></div>
+  <table class="doctable"><thead><tr><th>Documento</th><th>Qué encontrarás</th><th></th></tr></thead><tbody><tr><td>README</td><td>Arranque, estrategia, seguridad y límites.</td><td><a href="../README.md">Abrir</a></td></tr>
+<tr><td>Datasheet</td><td>Qué hace y cómo se opera.</td><td><a href="datasheet.md">Leer</a></td></tr>
+<tr><td>Developer</td><td>Motor, SAPI, panel, endpoints y estado.</td><td><a href="developer.md">Leer</a></td></tr></tbody></table>
+</div></section>
+<section class="section" id="limites"><div class="wrap">
+  <div class="section-head"><div class="kicker">08 — Límites y decisiones</div><h2>Lo que no promete.</h2><p class="section-sub">Un proyecto serio también se explica por lo que deja fuera.</p></div>
+  <div class="limits"><div class="limit"><b>Requiere comerciante verificado</b><span>Publicar o actualizar anuncios con SAPI Agent necesita cuenta de comerciante verificado y permisos P2P/merchant.</span></div>
+<div class="limit"><b>Claves personales</b><span>Binance API key/secret nunca se incluyen en el repo; se recomienda restringirlas por IP y usar <code>.env</code> con <code>chmod 600</code>.</span></div>
+<div class="limit"><b>No coloca órdenes</b><span>Solo mantiene el precio de tu anuncio; no compra ni vende cripto por sí solo.</span></div>
+<div class="limit"><b>Rate limits y guerra de precios</b><span>No bajar de <code>--watch 5</code> ni correr varias instancias; un tick puede iniciar ping-pong. Usá piso/techo y cooldown.</span></div>
+<div class="limit"><b>Sin promesa de ganancias</b><span>Comisiones de maker, spread y condiciones del mercado pueden reducir el margen. Probá primero en simulación.</span></div>
+<div class="limit"><b>Un usuario</b><span>Panel y bot corren en local, sin multiusuario ni autenticación remota.</span></div></div>
+  <details open style="margin-top:22px;border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(11,34,43,.55)"><summary style="cursor:pointer;font-weight:600">Preguntas típicas</summary><div style="margin-top:10px"><details><summary>¿Necesito una API key?</summary><p>Para mirar el mercado y calcular el precio objetivo no. Para <code>--execute</code>, <code>--create</code>, listar métodos de pago o exportar órdenes sí, con permisos P2P/merchant.</p></details>
+<details><summary>¿Dónde se guardan mis claves?</summary><p>En <code>.env</code> local (ignorado por Git) o variables de entorno. El panel puede guardarlas en <code>.env</code> o mantenerlas solo en memoria.</p></details>
+<details><summary>¿El bot coloca órdenes?</summary><p>No. Solo lee el mercado y actualiza el precio de tu anuncio; nunca coloca órdenes de compra/venta.</p></details>
+<details><summary>¿Puedo probar sin riesgo?</summary><p>Sí. Por defecto todo es simulación de solo lectura: usá <code>--market</code> o corré sin <code>--execute</code>.</p></details></details>
+</div></section>
+<section class="cta"><div class="wrap"><div><h2>¿Lo probamos?</h2><p>El código, la documentación y las capturas están en el repositorio.</p></div><a class="btn btn-primary" href="https://github.com/wanderc137/p2p" target="_blank" rel="noopener">Abrir en GitHub</a></div></section>
+</main>
+<footer class="footer"><div class="wrap"><span>P2P Auto · p2p</span><span>wanderc137 · Software &amp; IA · <a href="/software/">volver al catálogo</a></span></div></footer>
+<script>window.PORTFOLIO_COMMUNITY={"account": "wanderc137", "repo": "p2p", "coinNamespace": "wanderc137-p2p-coins-v1", "faqs": [{"q": "¿Necesito una API key?", "a": "Para mirar el mercado y calcular el precio objetivo no. Para <code>--execute<\/code>, <code>--create<\/code>, listar métodos de pago o exportar órdenes sí: necesitás una API key con permisos P2P/merchant."}, {"q": "¿Dónde se guardan mis claves?", "a": "En <code>.env<\/code> local (ignorado por Git) o en variables de entorno. El panel puede guardarlas en <code>.env<\/code> o mantenerlas solo en memoria."}, {"q": "¿El bot coloca órdenes?", "a": "No. Solo lee el mercado y actualiza el precio de tu anuncio. Nunca coloca órdenes de compra/venta."}, {"q": "¿Puedo probar sin riesgo?", "a": "Sí. Por defecto todo es simulación de solo lectura: usá <code>--market<\/code> o corré sin <code>--execute<\/code>."}, {"q": "¿Qué pasa si hay una orden activa?", "a": "El panel pausa el bot automáticamente y avisa en pantalla para que termines la transacción antes de reactivarlo."}]};</script>
+<script defer src="assets/community.js?v=6"></script>
+<script defer src="rec/p2p.cast.js?v=1"></script>
+<script defer src="rec/player.js?v=1"></script>
+<script defer src="telemetry.js?v=2"></script>
+</body>
+</html>

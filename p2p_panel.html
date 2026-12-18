@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2P Auto · Panel</title>
+<style>
+  :root{
+    --bg:#181a20; --panel:#1e2329; --line:#2b3139;
+    --txt:#eaecef; --muted:#848e9c; --yellow:#fcd535; --green:#0ecb81;
+    --red:#f6465d;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--txt);display:flex;flex-direction:column;overflow:hidden;
+       font:12.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:6px 14px;
+         border-bottom:1px solid var(--line);background:#1b1e25}
+  .brand{display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px}
+  .brand .logo{width:20px;height:20px;border-radius:5px;background:var(--yellow);color:#181a20;
+               display:grid;place-items:center;font-weight:900;font-size:12px}
+  .sub{color:var(--muted);font-size:10.5px}
+  .pills{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .pill{padding:2px 8px;border-radius:999px;font-size:10.5px;border:1px solid var(--line);
+        background:var(--panel);color:var(--muted);white-space:nowrap}
+  .pill.ok{color:var(--green);border-color:rgba(14,203,129,.4)}
+  .pill.warn{color:var(--yellow);border-color:rgba(252,213,53,.4)}
+  .pill.bad{color:var(--red);border-color:rgba(246,70,93,.4)}
+  .banner{display:none;flex:0 0 auto;margin:6px 14px 0;padding:6px 10px;border-radius:7px;font-size:12px;
+          background:rgba(252,213,53,.08);border:1px solid rgba(252,213,53,.5);color:var(--yellow)}
+  .banner b{color:#fff}
+  main{flex:1 1 auto;display:grid;grid-template-columns:320px minmax(0,1fr) 336px;gap:8px;
+       padding:8px 12px;min-height:0;overflow:hidden}
+  .col{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;padding-right:2px}
+  .col::-webkit-scrollbar{width:5px}
+  .col::-webkit-scrollbar-thumb{background:#2b3139;border-radius:3px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;flex:0 0 auto}
+  .card.fill{flex:1 1 auto;display:flex;flex-direction:column;min-height:110px}
+  .card h2{margin:0 0 6px;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+  label.f{display:block;font-size:10.5px;color:var(--muted);margin:5px 0 2px}
+  input[type=text],input[type=password],input[type=number],select{
+    width:100%;background:#181a20;border:1px solid var(--line);border-radius:5px;
+    color:var(--txt);padding:6px 8px;font-size:12px;outline:none}
+  input:focus,select:focus{border-color:var(--yellow)}
+  .row{display:flex;gap:7px}
+  .row>*{flex:1;min-width:0}
+  button{border:0;border-radius:5px;padding:7px 9px;font-size:12px;font-weight:600;cursor:pointer}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:var(--yellow);color:#181a20}
+  .btn-green{background:var(--green);color:#181a20}
+  .btn-dark{background:#2b3139;color:var(--txt)}
+  .btn-red{background:var(--red);color:#fff}
+  .w100{width:100%}
+  .muted{color:var(--muted);font-size:11px}
+  .switch{display:flex;align-items:center;gap:7px;margin:5px 0;cursor:pointer;user-select:none}
+  .switch input{display:none}
+  .slider{width:30px;height:17px;border-radius:999px;background:#2b3139;position:relative;transition:.15s;flex:0 0 auto}
+  .slider:after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#848e9c;top:2.5px;left:2.5px;transition:.15s}
+  .switch input:checked + .slider{background:rgba(252,213,53,.35)}
+  .switch input:checked + .slider:after{left:15px;background:var(--yellow)}
+  .switch span.lbl{font-size:11.5px;line-height:1.2}
+  #btnToggle{margin:1px 0 6px;padding:11px;font-size:13.5px;letter-spacing:.3px}
+  .chips{display:flex;gap:4px;margin-top:4px}
+  .chip{padding:3px 8px;border-radius:999px;background:#2b3139;color:var(--muted);font-size:11px;cursor:pointer;border:1px solid transparent}
+  .chip.on{border-color:var(--yellow);color:var(--yellow)}
+  .tabs{display:flex;gap:4px}
+  .tab{padding:3px 9px;border-radius:999px;background:#2b3139;color:var(--muted);font-size:10.5px;font-weight:600;cursor:pointer;border:1px solid transparent}
+  .tab.on{background:rgba(252,213,53,.12);border-color:var(--yellow);color:var(--yellow)}
+  table{width:100%;border-collapse:collapse;font-size:11.5px}
+  th{color:var(--muted);text-align:left;font-weight:500;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:4px 6px;border-bottom:1px solid #23272f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+  tr:last-child td{border-bottom:0}
+  .mkt{font-size:13px}
+  .mkt th{font-size:11px}
+  .mkt td{padding:5px 7px}
+  .mkt td.precio{color:#fff;font-weight:600}
+  .mkt tr.first td{color:var(--yellow);font-weight:700}
+  .mkt tr.first td.precio{color:var(--yellow)}
+  .tag{display:inline-block;padding:0 4px;border-radius:4px;font-size:9.5px;margin-left:4px;vertical-align:1px}
+  .tag.m{background:rgba(252,213,53,.15);color:var(--yellow)}
+  .tag.u{background:#2b3139;color:var(--muted)}
+  .targetbox{margin-top:6px;padding:7px 10px;border-radius:7px;background:rgba(14,203,129,.07);
+             border:1px dashed rgba(14,203,129,.45);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .targetbox .big{font-size:17px;font-weight:700;color:var(--green)}
+  .orders #ordList{overflow-y:auto;min-height:0}
+  .orders .o{border:1px solid var(--line);border-radius:6px;padding:5px 8px;margin-bottom:5px;
+             display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:11.5px}
+  .chip-est{font-size:10px;padding:1px 6px;border-radius:999px}
+  .e1,.e2,.e3{background:rgba(252,213,53,.15);color:var(--yellow)}
+  .e4{background:rgba(14,203,129,.15);color:var(--green)}
+  .e6,.e7{background:#2b3139;color:var(--muted)}
+  #logBox{flex:1;min-height:70px;background:#12141a;border:1px solid var(--line);border-radius:6px;
+          padding:6px 8px;overflow:auto;font:11px/1.45 ui-monospace,Menlo,Consolas,monospace}
+  #logBox .l{white-space:pre-wrap}
+  .k-info{color:#c7ccd6}.k-ok{color:var(--green)}.k-warn{color:var(--yellow)}.k-err{color:var(--red)}
+  .advline{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:11.5px}
+  @media(max-width:1150px){
+    body{overflow:auto}
+    main{grid-template-columns:1fr 1fr;height:auto;overflow:visible}
+    .col{overflow:visible}
+  }
+  @media(max-width:820px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">₿</div> P2P Auto <span class="sub">panel local · Binance P2P</span></div>
+  <div class="pills">
+    <span class="pill" id="pillConn">sin credenciales</span>
+    <span class="pill" id="pillMode">simulación</span>
+    <span class="pill" id="pillBot">bot off</span>
+  </div>
+</header>
+
+<div class="banner" id="banner">⚡ <b>Orden activa</b> <span id="bannerText"></span> — el bot se pausó solo. Reactivalo cuando termines.</div>
+
+<main id="main">
+  <!-- Columna 1: controles -->
+  <div class="col">
+    <div class="card">
+      <h2>Credenciales</h2>
+      <label class="f">API key</label>
+      <input type="password" id="keyInput" autocomplete="off" placeholder="api key">
+      <label class="f">API secret</label>
+      <input type="password" id="secretInput" autocomplete="off" placeholder="secret">
+      <div class="row" style="margin-top:5px">
+        <label class="switch" style="flex:1"><input type="checkbox" id="mostrarChk"><span class="slider"></span>
+          <span class="lbl">Mostrar claves</span></label>
+        <label class="switch" style="flex:1"><input type="checkbox" id="saveEnv" checked><span class="slider"></span>
+          <span class="lbl">Guardar en .env</span></label>
+      </div>
+      <div class="row" style="margin-top:2px">
+        <button class="btn-primary" id="btnLogin">Conectar</button>
+        <button class="btn-dark" id="btnLogout">Salir</button>
+      </div>
+      <div class="muted" id="loginInfo" style="margin-top:5px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Control del bot</h2>
+      <button class="w100 btn-primary" id="btnToggle">▶ Encender bot</button>
+      <label class="switch"><input type="checkbox" id="randToggle"><span class="slider"></span>
+        <span class="lbl">Aleatorio 3–30 s <span class="muted">(off = fijo 5 s)</span></span></label>
+      <label class="switch"><input type="checkbox" id="dryToggle"><span class="slider"></span>
+        <span class="lbl">Simulación <span class="muted">(no opera)</span></span></label>
+      <div class="muted" id="nextIn"></div>
+    </div>
+
+    <div class="card">
+      <h2>Estrategia</h2>
+      <label class="f">% bajo el mejor precio <span class="muted">(compra: % arriba)</span></label>
+      <input type="number" id="pctInput" step="0.1" min="0" max="50" value="5">
+      <div class="chips" id="pctChips">
+        <span class="chip" data-v="0.5">0,5%</span><span class="chip" data-v="1">1%</span>
+        <span class="chip" data-v="2">2%</span><span class="chip" data-v="3">3%</span>
+        <span class="chip on" data-v="5">5%</span>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <div><label class="f">Mi anuncio</label>
+          <select id="sideSel"><option value="sell">Vender USDT</option><option value="buy">Comprar USDT</option></select></div>
+        <div><label class="f">Fiat</label><input type="text" id="fiatInput" value="CLP"></div>
+        <div><label class="f">Activo</label><input type="text" id="assetInput" value="USDT"></div>
+      </div>
+      <label class="f">Método de pago</label>
+      <select id="paySel"></select>
+      <div class="muted" style="margin-top:4px">El % compite contra el segmento elegido en Mercado (Comerciantes / Personas / Mixta).</div>
+      <div class="row" style="margin-top:2px">
+        <div style="flex:2"><label class="f">Piso de precio <span class="muted">(opcional; compra = techo)</span></label>
+          <input type="text" id="floorInput" placeholder="ej. 970"></div>
+        <div style="flex:1.2;display:flex;align-items:flex-end">
+          <button class="btn-dark w100" id="btnApply">Aplicar</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Columna 2: mercado y órdenes -->
+  <div class="col">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <h2 style="margin:0">Mercado · rivales</h2>
+        <div class="tabs" id="mktTabs" style="margin-left:auto">
+          <button class="tab" data-seg="merchant">Comerciantes</button>
+          <button class="tab" data-seg="user">Personas</button>
+          <button class="tab" data-seg="all">Mixta</button>
+        </div>
+      </div>
+      <table class="mkt">
+        <thead><tr><th>#</th><th>Anunciante</th><th>Precio</th><th>Límite</th><th>Pago</th></tr></thead>
+        <tbody id="mktBody"><tr><td colspan="5" class="muted">sin datos</td></tr></tbody>
+      </table>
+      <div class="targetbox">
+        <div><div class="muted">Objetivo del bot</div><div class="big" id="targetVal">—</div></div>
+        <div class="muted" id="targetNote"></div>
+        <div style="margin-left:auto;text-align:right"><div class="muted">Mi precio</div><div id="myPrice" style="font-weight:600">—</div></div>
+      </div>
+    </div>
+
+    <div class="card fill orders">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <h2 style="margin:0">Órdenes P2P</h2>
+        <button class="btn-dark" id="btnCsv" style="margin-left:auto;padding:4px 10px;font-size:11px">⬇ CSV del mes</button>
+      </div>
+      <div id="ordList"><span class="muted">sin órdenes cargadas</span></div>
+    </div>
+  </div>
+
+  <!-- Columna 3: anuncio y registro -->
+  <div class="col">
+    <div class="card">
+      <h2>Anuncio</h2>
+      <div class="row">
+        <div><label class="f">Total cripto</label><input type="number" id="initAmt" placeholder="50"></div>
+        <div><label class="f">Mín fiat</label><input type="number" id="minAmt" placeholder="5000"></div>
+        <div><label class="f">Máx fiat</label><input type="number" id="maxAmt" placeholder="30000"></div>
+      </div>
+      <label class="switch"><input type="checkbox" id="offlineChk"><span class="slider"></span>
+        <span class="lbl">Crear pausado (no online)</span></label>
+      <button class="btn-green w100" id="btnCreate">Crear anuncio al precio objetivo</button>
+      <div class="advline" id="advInfo"><span class="muted">Sin anuncio cargado</span></div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn-dark" id="btnOn" disabled>Online</button>
+        <button class="btn-dark" id="btnOff" disabled>Pausar</button>
+        <button class="btn-red" id="btnClose" disabled>Cerrar</button>
+      </div>
+    </div>
+
+    <div class="card fill">
+      <h2>Registro</h2>
+      <div id="logBox"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ST = null, firstRender = true, lastPayKey = '', credsFilled = false;
+
+async function api(path, body){
+  try{
+    const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
+    return await r.json();
+  }catch(e){ return {error:String(e)}; }
+}
+
+function setInput(el, val){ if(document.activeElement !== el) el.value = val ?? ''; }
+
+function fitToScreen(){
+  if(window.innerWidth < 1150) return;
+  const m = $('main');
+  const cols = [...document.querySelectorAll('.col')];
+  const fits = () => cols.every(c => c.scrollHeight <= c.clientHeight + 2);
+  if(fits()) return;  // ya entra con el zoom actual: no cambiar (evita saltos)
+  let z = 1, guard = 0;
+  while(!fits() && z > 0.65 && guard++ < 40){
+    z -= 0.02; m.style.zoom = z.toFixed(2);
+  }
+}
+
+function render(st){
+  ST = st;
+  $('pillConn').textContent = st.logged ? 'conectado' : 'sin credenciales';
+  $('pillConn').className = 'pill ' + (st.logged ? 'ok' : '');
+  $('pillMode').textContent = st.dry ? 'simulación' : 'REAL';
+  $('pillMode').className = 'pill ' + (st.dry ? 'warn' : 'bad');
+  $('pillBot').textContent = st.bot ? 'bot on' : 'bot off';
+  $('pillBot').className = 'pill ' + (st.bot ? 'ok' : '');
+
+  const b = $('banner');
+  const activas = (st.orders||[]).filter(o => [1,2,3].includes(o.code));
+  if(activas.length){
+    b.style.display = 'block';
+    const det = activas.map(o => `#${String(o.n).slice(-8)} (${o.estado})`).join(' · ');
+    $('bannerText').textContent = activas.length === 1
+      ? `${det} · ${activas[0].monto || ''} ${activas[0].asset || ''}`
+      : `${activas.length} órdenes activas: ${det}`;
+  } else b.style.display = 'none';
+
+  const btn = $('btnToggle');
+  btn.textContent = st.bot ? '■ Apagar bot' : '▶ Encender bot';
+  btn.className = 'w100 ' + (st.bot ? 'btn-green' : 'btn-primary');
+  $('randToggle').checked = !!st.rand;
+  $('dryToggle').checked = !!st.dry;
+  document.querySelectorAll('#mktTabs .tab').forEach(t =>
+    t.classList.toggle('on', t.dataset.seg === st.segment));
+  $('nextIn').textContent = st.bot
+      ? `próximo ciclo en ${st.next_in ?? '…'} s (${st.rand ? 'aleatorio 3–30' : 'fijo 5'})`
+      : `ciclo ${st.rand ? 'aleatorio 3–30 s' : 'fijo 5 s'}`;
+
+  $('loginInfo').innerHTML = st.logged
+      ? `métodos: ${st.pay_methods.length} · categorías: ${esc((st.categories||[]).join(', ')) || '—'}`
+      : 'Las claves quedan solo en tu máquina.';
+
+  const payKey = (st.pay_methods||[]).map(m=>m.payId).join(',');
+  if(payKey !== lastPayKey){
+    lastPayKey = payKey;
+    const sel = $('paySel');
+    sel.innerHTML = (st.pay_methods||[]).map(m =>
+      `<option value="${m.payId}" data-ident="${esc(m.ident)}">${esc(m.name)} (${m.payId})</option>`).join('')
+      || '<option value="">— conectá credenciales —</option>';
+    if(st.pay_id != null) sel.value = String(st.pay_id);
+  }
+
+  if(firstRender){
+    firstRender = false;
+    setInput($('pctInput'), st.pct);
+    setInput($('fiatInput'), st.fiat);
+    setInput($('assetInput'), st.asset);
+    setInput($('floorInput'), st.floor);
+    setInput($('initAmt'), st.init_amount);
+    setInput($('minAmt'), st.min_amount);
+    setInput($('maxAmt'), st.max_amount);
+    $('sideSel').value = st.side;
+    document.querySelectorAll('#pctChips .chip').forEach(c =>
+      c.classList.toggle('on', Number(c.dataset.v) === Number(st.pct)));
+  }
+
+  const tb = $('mktBody');
+  if((st.market||[]).length){
+    tb.innerHTML = st.market.map((m,i) => `<tr class="${i===0?'first':''}">
+      <td>${i+1}</td>
+      <td title="${esc(m.nick)}">${esc(m.nick)}${m.advNo && String(m.advNo)===String(st.adv_no)?'<span class="tag m">tú</span>':''}<span class="tag ${m.tipo==='merchant'?'m':'u'}">${m.tipo==='merchant'?'M':'U'}</span></td>
+      <td class="precio">${esc(m.precio)}</td>
+      <td>${esc(m.limite)}</td>
+      <td title="${esc(m.metodos)}">${esc(m.metodos)}</td></tr>`).join('');
+  } else tb.innerHTML = '<tr><td colspan="5" class="muted">sin datos</td></tr>';
+
+  $('targetVal').textContent = st.target ?? '—';
+  $('targetNote').textContent = st.target_note ?? '';
+  $('myPrice').textContent = st.my_price ?? '—';
+
+  if(st.adv){
+    $('advInfo').innerHTML = `anuncio <b>${esc(st.adv.advNo)}</b> · ${esc(st.adv.estado)} · precio ${esc(st.adv.precio)} · disp ${esc(st.adv.disponible)}`;
+    ['btnOn','btnOff','btnClose'].forEach(id => $(id).disabled = false);
+  } else {
+    $('advInfo').innerHTML = st.adv_no
+      ? `anuncio <b>${esc(st.adv_no)}</b> (sin detalle)`
+      : '<span class="muted">Sin anuncio cargado</span>';
+  }
+
+  const ol = $('ordList');
+  const ords = st.orders || [];
+  if(ords.length){
+    const extra = ords.length > 4 ? `<div class="muted" style="padding:2px 0">… y ${ords.length-4} más en Binance</div>` : '';
+    ol.innerHTML = ords.slice(0,4).map(o => `<div class="o">
+      <span class="chip-est e${o.code}">${esc(o.estado)}</span>
+      <b>${esc(o.lado)}</b>
+      <span>${esc(o.monto)} ${esc(o.asset)}</span>
+      <span class="muted">${esc(o.total)} ${esc(o.fiat)}</span>
+      <span class="muted" style="margin-left:auto">${esc(o.fecha)} · #${esc(String(o.n).slice(-8))}</span>
+    </div>`).join('') + extra;
+  } else ol.innerHTML = '<span class="muted">sin órdenes cargadas</span>';
+
+  const lb = $('logBox');
+  const L = st.log||[];
+  const logKey = L.length + '|' + (L.length ? L[L.length-1].ts + L[L.length-1].msg : '');
+  if(lb.dataset.k !== logKey){
+    lb.dataset.k = logKey;
+    lb.innerHTML = L.map(l => `<div class="l k-${l.kind||'info'}">[${esc(l.ts)}] ${esc(l.msg)}</div>`).join('');
+    lb.scrollTop = lb.scrollHeight;
+  }
+
+  fitToScreen();
+}
+
+async function load(){ render(await api('/api/state')); }
+
+async function fillCreds(){
+  if(credsFilled) return;
+  const c = await api('/api/creds');
+  if(c && c.key){ $('keyInput').value = c.key; $('secretInput').value = c.secret || ''; }
+  credsFilled = true;
+}
+
+async function applyConfig(extra){
+  const sel = $('paySel');
+  const opt = sel.selectedOptions[0];
+  const body = Object.assign({
+    pct: parseFloat($('pctInput').value || '5'),
+    side: $('sideSel').value,
+    fiat: $('fiatInput').value.trim().toUpperCase() || 'CLP',
+    asset: $('assetInput').value.trim().toUpperCase() || 'USDT',
+    rand: $('randToggle').checked,
+    dry: $('dryToggle').checked,
+    floor: $('floorInput').value.trim(),
+    pay_id: sel.value ? Number(sel.value) : null,
+    pay_ident: opt ? (opt.dataset.ident || '') : '',
+    init_amount: $('initAmt').value.trim(),
+    min_amount: $('minAmt').value.trim(),
+    max_amount: $('maxAmt').value.trim(),
+  }, extra || {});
+  await api('/api/config', body);
+  load();
+}
+
+$('mostrarChk').onchange = () => {
+  const t = $('mostrarChk').checked ? 'text' : 'password';
+  $('keyInput').type = t; $('secretInput').type = t;
+};
+$('btnLogin').onclick = async () => {
+  const r = await api('/api/login', {key:$('keyInput').value.trim(), secret:$('secretInput').value.trim(), save:$('saveEnv').checked});
+  if(r.error) alert(r.error);
+  load();
+};
+$('btnLogout').onclick = async () => { await api('/api/logout', {}); firstRender = true; load(); };
+$('btnToggle').onclick = async () => { await api('/api/bot', {on: !(ST && ST.bot)}); load(); };
+$('randToggle').onchange = () => applyConfig();
+$('dryToggle').onchange = () => applyConfig();
+document.querySelectorAll('#mktTabs .tab').forEach(t => t.onclick = async () => {
+  await api('/api/config', {segment: t.dataset.seg});
+  load();
+});
+$('sideSel').onchange = () => applyConfig();
+$('btnApply').onclick = () => applyConfig();
+document.querySelectorAll('#pctChips .chip').forEach(c => c.onclick = () => {
+  $('pctInput').value = c.dataset.v;
+  document.querySelectorAll('#pctChips .chip').forEach(x => x.classList.remove('on'));
+  c.classList.add('on');
+  applyConfig();
+});
+$('btnCreate').onclick = async () => {
+  await applyConfig();
+  const r = await api('/api/create', {
+    init_amount:$('initAmt').value.trim(), min_amount:$('minAmt').value.trim(),
+    max_amount:$('maxAmt').value.trim(), offline:$('offlineChk').checked});
+  if(r.error) alert(r.error);
+  load();
+};
+$('btnOn').onclick = () => api('/api/adstatus', {action:'online'}).then(load);
+$('btnOff').onclick = () => api('/api/adstatus', {action:'offline'}).then(load);
+$('btnClose').onclick = () => { if(confirm('¿Cerrar el anuncio? No se puede reabrir.')) api('/api/adstatus', {action:'close'}).then(load); };
+$('btnCsv').onclick = async () => {
+  $('btnCsv').disabled = true;
+  const r = await api('/api/export_month', {});
+  $('btnCsv').disabled = false;
+  if(r.error) alert(r.error);
+  else alert(`CSV del mes creado (${r.count} órdenes):\n${r.path}`);
+  load();
+};
+
+window.addEventListener('resize', () => {
+  if(!ST) return;
+  $('main').style.zoom = '';
+  fitToScreen();
+});
+fillCreds();
+load();
+setInterval(load, 2000);
+</script>
+</body>
+</html>
